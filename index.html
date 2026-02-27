@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Materiais AI Analyzer | Dashboard</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
+
+    <!-- Marked.js for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <!-- Icons (Lucide) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        
+        <!-- Sidebar Configuration -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i data-lucide="microscope" class="logo-icon"></i>
+                <h1>Materiais<span class="highlight">AI</span></h1>
+                <p class="subtitle">Análise avançada de textos</p>
+            </div>
+
+            <div class="config-section">
+                <h3>Configurações</h3>
+                
+                <div class="input-group">
+                    <label for="apiKey">
+                        <i data-lucide="key"></i> Gemini API Key
+                    </label>
+                    <input type="password" id="apiKey" placeholder="Cole sua chave aqui..." autocomplete="off">
+                    <small>Sua chave é salva apenas temporariamente no navegador.</small>
+                </div>
+
+                <div class="input-group">
+                    <label for="docType">
+                        <i data-lucide="file-text"></i> Tipo de Documento
+                    </label>
+                    <select id="docType">
+                        <option value="academico">TCC / Dissertação / Tese</option>
+                        <option value="relatorio">Relatório Técnico</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="upload-section">
+                <h3>Documento PDF</h3>
+                <div id="dropZone" class="drop-zone">
+                    <i data-lucide="upload-cloud" class="upload-icon"></i>
+                    <p>Arraste um PDF ou <strong>clique para selecionar</strong></p>
+                    <input type="file" id="fileInput" accept="application/pdf" hidden>
+                    <div id="fileInfo" class="file-info hidden">
+                        <i data-lucide="file" class="file-icon-small"></i>
+                        <span id="fileName">documento.pdf</span>
+                        <button id="removeFileBtn" class="icon-btn" title="Remover"><i data-lucide="x"></i></button>
+                    </div>
+                </div>
+                <button id="analyzeBtn" class="primary-btn" disabled>
+                    <i data-lucide="cpu"></i> Iniciar Análise
+                </button>
+            </div>
+
+            <div class="sidebar-footer">
+                <p>Engenharia de Materiais</p>
+                <p class="version">v1.0.0</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="top-nav">
+                <div class="nav-left">
+                    <h2>Dashboard de Análise</h2>
+                </div>
+                <div class="nav-right">
+                    <div id="statusBadge" class="status-badge idle">
+                        <span class="status-dot"></span>
+                        <span class="status-text">Aguardando Documento</span>
+                    </div>
+                </div>
+            </header>
+
+            <div id="resultsContainer" class="results-container">
+                <!-- Empty State -->
+                <div id="emptyState" class="empty-state">
+                    <img src="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/file-search-2.svg" alt="Search Illustration" class="empty-illustration">
+                    <h2>Nenhuma análise em andamento</h2>
+                    <p>Carregue um documento e insira sua API Key para obter apontamentos, correções e sugestões técnicas detalhadas.</p>
+                </div>
+
+                <!-- Loading State (Hidden by default) -->
+                <div id="loadingState" class="loading-state hidden">
+                    <div class="spinner"></div>
+                    <h3 id="loadingTitle">Processando Documento...</h3>
+                    <p id="loadingDesc">Extraindo texto do PDF e enviando para a Inteligência Artificial. Isso pode levar alguns minutos dependendo do tamanho do arquivo.</p>
+                    <div class="progress-bar">
+                        <div id="progressFill" class="progress-fill"></div>
+                    </div>
+                </div>
+
+                <!-- Analysis Results (Hidden by default) -->
+                <div id="analysisResults" class="analysis-results hidden">
+                    <div class="results-layout">
+                        <!-- Left relative navigation -->
+                        <nav class="sections-nav">
+                            <h3>Seções Avaliadas</h3>
+                            <ul id="sectionsList" class="sections-list">
+                                <!-- Dynamic tabs will go here -->
+                            </ul>
+                        </nav>
+                        
+                        <!-- Right detailed content -->
+                        <div class="section-content-wrapper">
+                            <div id="sectionContent" class="section-content markdown-body">
+                                <!-- Content rendered from AI -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+    <script>
+        // Iniciar ícones lucide
+        lucide.createIcons();
+    </script>
+</body>
+</html>
